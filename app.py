@@ -582,22 +582,203 @@ if uploaded_file is not None:
         unsafe_allow_html=True
     )
 
-    # --------------------------------------------------
-    # Confusion Matrix Values
-    # --------------------------------------------------
+   # --------------------------------------------------
+# Confusion Matrix
+# --------------------------------------------------
 
-    with st.expander("View Confusion Matrix Values"):
+st.markdown(
+    '<div class="section-title">🔍 Confusion Matrix</div>',
+    unsafe_allow_html=True
+)
 
-        cm_df = pd.DataFrame(
-            cm,
-            index=["Actual 0", "Actual 1"],
-            columns=[
-                "Predicted 0",
-                "Predicted 1"
-            ]
-        )
+cm = confusion_matrix(
+    y_uploaded,
+    y_pred
+)
 
-        st.dataframe(
-            cm_df,
-            use_container_width=True
-        )
+# Display the confusion matrix using a custom HTML grid
+import streamlit.components.v1 as components
+
+tn = cm[0][0]
+fp = cm[0][1]
+fn = cm[1][0]
+tp = cm[1][1]
+
+matrix_html = f"""
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+
+body {{
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: transparent;
+}}
+
+.matrix-container {{
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}}
+
+.matrix-title {{
+    font-size: 20px;
+    font-weight: 700;
+    color: #172554;
+    margin-bottom: 20px;
+}}
+
+.matrix {{
+    display: grid;
+    grid-template-columns: 110px 150px 150px;
+    grid-template-rows: 55px 120px 120px;
+    gap: 8px;
+    justify-content: center;
+    align-items: stretch;
+}}
+
+.header {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+}}
+
+.row-label {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+}}
+
+.cell {{
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}}
+
+.value {{
+    font-size: 30px;
+    font-weight: 750;
+}}
+
+.label {{
+    font-size: 12px;
+    margin-top: 6px;
+    font-weight: 600;
+}}
+
+.tn {{
+    background: #dcfce7;
+    color: #166534;
+}}
+
+.fp {{
+    background: #fee2e2;
+    color: #991b1b;
+}}
+
+.fn {{
+    background: #ffedd5;
+    color: #9a3412;
+}}
+
+.tp {{
+    background: #dbeafe;
+    color: #1e40af;
+}}
+
+</style>
+</head>
+
+<body>
+
+<div class="matrix-container">
+
+    <div class="matrix-title">
+        {model_name} - Confusion Matrix
+    </div>
+
+    <div class="matrix">
+
+        <div></div>
+
+        <div class="header">
+            Predicted 0
+        </div>
+
+        <div class="header">
+            Predicted 1
+        </div>
+
+
+        <div class="row-label">
+            Actual 0
+        </div>
+
+        <div class="cell tn">
+            <div class="value">{tn}</div>
+            <div class="label">True Negative</div>
+        </div>
+
+        <div class="cell fp">
+            <div class="value">{fp}</div>
+            <div class="label">False Positive</div>
+        </div>
+
+
+        <div class="row-label">
+            Actual 1
+        </div>
+
+        <div class="cell fn">
+            <div class="value">{fn}</div>
+            <div class="label">False Negative</div>
+        </div>
+
+        <div class="cell tp">
+            <div class="value">{tp}</div>
+            <div class="label">True Positive</div>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+"""
+
+components.html(
+    matrix_html,
+    height=380
+)
+
+# --------------------------------------------------
+# Confusion Matrix Values
+# --------------------------------------------------
+
+with st.expander("View Confusion Matrix Values"):
+
+    cm_df = pd.DataFrame(
+        cm,
+        index=["Actual 0", "Actual 1"],
+        columns=[
+            "Predicted 0",
+            "Predicted 1"
+        ]
+    )
+
+    st.dataframe(
+        cm_df,
+        use_container_width=True
+    )
