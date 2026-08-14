@@ -349,15 +349,30 @@ if uploaded_file is not None:
     col1, col2, col3 = st.columns(3)
 
     with col1:
-
         st.markdown(
             f"""
-            <div class="metric-card">
-                <div class="metric-label">
-                    Accuracy
+            <div style="
+                background:#ffffff;
+                border:1px solid #dbeafe;
+                border-radius:16px;
+                padding:20px;
+                text-align:center;
+                box-shadow:0 4px 12px rgba(0,0,0,0.08);
+            ">
+                <div style="
+                    color:#64748b;
+                    font-size:14px;
+                    font-weight:600;
+                    letter-spacing:1px;
+                ">
+                    ACCURACY
                 </div>
-
-                <div class="metric-value">
+                <div style="
+                    color:#2563eb;
+                    font-size:30px;
+                    font-weight:700;
+                    margin-top:10px;
+                ">
                     {accuracy * 100:.2f}%
                 </div>
             </div>
@@ -366,15 +381,30 @@ if uploaded_file is not None:
         )
 
     with col2:
-
         st.markdown(
             f"""
-            <div class="metric-card">
-                <div class="metric-label">
+            <div style="
+                background:#ffffff;
+                border:1px solid #dbeafe;
+                border-radius:16px;
+                padding:20px;
+                text-align:center;
+                box-shadow:0 4px 12px rgba(0,0,0,0.08);
+            ">
+                <div style="
+                    color:#64748b;
+                    font-size:14px;
+                    font-weight:600;
+                    letter-spacing:1px;
+                ">
                     AUC
                 </div>
-
-                <div class="metric-value">
+                <div style="
+                    color:#7c3aed;
+                    font-size:30px;
+                    font-weight:700;
+                    margin-top:10px;
+                ">
                     {auc * 100:.2f}%
                 </div>
             </div>
@@ -383,15 +413,30 @@ if uploaded_file is not None:
         )
 
     with col3:
-
         st.markdown(
             f"""
-            <div class="metric-card">
-                <div class="metric-label">
-                    Precision
+            <div style="
+                background:#ffffff;
+                border:1px solid #dbeafe;
+                border-radius:16px;
+                padding:20px;
+                text-align:center;
+                box-shadow:0 4px 12px rgba(0,0,0,0.08);
+            ">
+                <div style="
+                    color:#64748b;
+                    font-size:14px;
+                    font-weight:600;
+                    letter-spacing:1px;
+                ">
+                    PRECISION
                 </div>
-
-                <div class="metric-value">
+                <div style="
+                    color:#059669;
+                    font-size:30px;
+                    font-weight:700;
+                    margin-top:10px;
+                ">
                     {precision * 100:.2f}%
                 </div>
             </div>
@@ -404,15 +449,30 @@ if uploaded_file is not None:
     col4, col5, col6 = st.columns(3)
 
     with col4:
-
         st.markdown(
             f"""
-            <div class="metric-card">
-                <div class="metric-label">
-                    Recall
+            <div style="
+                background:#ffffff;
+                border:1px solid #dbeafe;
+                border-radius:16px;
+                padding:20px;
+                text-align:center;
+                box-shadow:0 4px 12px rgba(0,0,0,0.08);
+            ">
+                <div style="
+                    color:#64748b;
+                    font-size:14px;
+                    font-weight:600;
+                    letter-spacing:1px;
+                ">
+                    RECALL
                 </div>
-
-                <div class="metric-value">
+                <div style="
+                    color:#ea580c;
+                    font-size:30px;
+                    font-weight:700;
+                    margin-top:10px;
+                ">
                     {recall * 100:.2f}%
                 </div>
             </div>
@@ -421,15 +481,30 @@ if uploaded_file is not None:
         )
 
     with col5:
-
         st.markdown(
             f"""
-            <div class="metric-card">
-                <div class="metric-label">
-                    F1 Score
+            <div style="
+                background:#ffffff;
+                border:1px solid #dbeafe;
+                border-radius:16px;
+                padding:20px;
+                text-align:center;
+                box-shadow:0 4px 12px rgba(0,0,0,0.08);
+            ">
+                <div style="
+                    color:#64748b;
+                    font-size:14px;
+                    font-weight:600;
+                    letter-spacing:1px;
+                ">
+                    F1 SCORE
                 </div>
-
-                <div class="metric-value">
+                <div style="
+                    color:#db2777;
+                    font-size:30px;
+                    font-weight:700;
+                    margin-top:10px;
+                ">
                     {f1 * 100:.2f}%
                 </div>
             </div>
@@ -438,15 +513,30 @@ if uploaded_file is not None:
         )
 
     with col6:
-
         st.markdown(
             f"""
-            <div class="metric-card">
-                <div class="metric-label">
+            <div style="
+                background:#ffffff;
+                border:1px solid #dbeafe;
+                border-radius:16px;
+                padding:20px;
+                text-align:center;
+                box-shadow:0 4px 12px rgba(0,0,0,0.08);
+            ">
+                <div style="
+                    color:#64748b;
+                    font-size:14px;
+                    font-weight:600;
+                    letter-spacing:1px;
+                ">
                     MCC
                 </div>
-
-                <div class="metric-value">
+                <div style="
+                    color:#0891b2;
+                    font-size:30px;
+                    font-weight:700;
+                    margin-top:10px;
+                ">
                     {mcc:.4f}
                 </div>
             </div>
