@@ -1,8 +1,6 @@
 import streamlit as st
 import pandas as pd
 import joblib
-import matplotlib.pyplot as plt
-
 from sklearn.metrics import (
     accuracy_score,
     roc_auc_score,
@@ -13,82 +11,206 @@ from sklearn.metrics import (
     confusion_matrix
 )
 
+# --------------------------------------------------
+# Page Configuration
+# --------------------------------------------------
+
 st.set_page_config(
     page_title="ML Classification Dashboard",
-    page_icon="📊",
+    page_icon="🧠",
     layout="wide"
 )
 
-# -----------------------------
-# Custom Page Styling
-# -----------------------------
+# --------------------------------------------------
+# Custom Styling
+# --------------------------------------------------
 
 st.markdown(
     """
     <style>
-    .main-title {
-        font-size: 36px;
+
+    /* Main background */
+    .stApp {
+        background-color: #f5f7fb;
+    }
+
+    /* Header */
+    .main-header {
+        background: linear-gradient(135deg, #172554, #2563eb);
+        padding: 28px;
+        border-radius: 18px;
+        margin-bottom: 25px;
+        text-align: center;
+        color: white;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+
+    .main-header h1 {
+        margin: 0;
+        font-size: 34px;
         font-weight: 700;
-        text-align: center;
-        margin-bottom: 5px;
     }
 
-    .subtitle {
-        text-align: center;
-        font-size: 17px;
-        margin-bottom: 30px;
-    }
-
-    .metric-card {
-        padding: 18px;
-        border-radius: 12px;
-        text-align: center;
-        margin-bottom: 15px;
-        border: 1px solid #dddddd;
-    }
-
-    .metric-title {
+    .main-header p {
+        margin-top: 8px;
         font-size: 16px;
+        opacity: 0.9;
+    }
+
+    /* Section title */
+    .section-title {
+        font-size: 23px;
+        font-weight: 700;
+        color: #172554;
+        margin-top: 25px;
+        margin-bottom: 12px;
+    }
+
+    /* Information box */
+    .info-box {
+        background: white;
+        padding: 20px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        margin-bottom: 20px;
+    }
+
+    /* Metric cards */
+    .metric-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px 15px;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+        min-height: 120px;
+    }
+
+    .metric-label {
+        color: #64748b;
+        font-size: 14px;
         font-weight: 600;
-        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
     }
 
     .metric-value {
-        font-size: 28px;
-        font-weight: 700;
+        color: #2563eb;
+        font-size: 30px;
+        font-weight: 750;
+        margin-top: 10px;
     }
 
-    .section-title {
-        font-size: 24px;
-        font-weight: 650;
-        margin-top: 20px;
+    /* Model badge */
+    .model-badge {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1d4ed8;
+        padding: 8px 18px;
+        border-radius: 20px;
+        font-weight: 700;
         margin-bottom: 15px;
     }
+
+    /* Confusion matrix */
+    .matrix-container {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+        text-align: center;
+    }
+
+    .matrix-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #172554;
+        margin-bottom: 20px;
+    }
+
+    .matrix-table {
+        margin: auto;
+        border-collapse: separate;
+        border-spacing: 8px;
+    }
+
+    .matrix-table th {
+        padding: 10px 18px;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .matrix-table td {
+        width: 120px;
+        height: 80px;
+        border-radius: 12px;
+        font-size: 25px;
+        font-weight: 750;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .tn {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+
+    .fp {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .fn {
+        background-color: #ffedd5;
+        color: #9a3412;
+    }
+
+    .tp {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    .matrix-label {
+        font-size: 12px;
+        font-weight: 600;
+        display: block;
+        margin-top: 4px;
+        opacity: 0.75;
+    }
+
+    /* Uploaded data */
+    .data-info {
+        background: white;
+        padding: 14px 20px;
+        border-radius: 12px;
+        border-left: 5px solid #2563eb;
+        margin-bottom: 15px;
+    }
+
     </style>
     """,
     unsafe_allow_html=True
 )
 
-# -----------------------------
-# Page Header
-# -----------------------------
+# --------------------------------------------------
+# Header
+# --------------------------------------------------
 
 st.markdown(
-    '<div class="main-title">Machine Learning Classification Dashboard</div>',
+    """
+    <div class="main-header">
+        <h1>🧠 Machine Learning Classification Dashboard</h1>
+        <p>Breast Cancer Wisconsin (Diagnostic) Dataset</p>
+    </div>
+    """,
     unsafe_allow_html=True
 )
 
-st.markdown(
-    '<div class="subtitle">'
-    'Compare multiple classification models using the '
-    'Breast Cancer Wisconsin (Diagnostic) dataset.'
-    '</div>',
-    unsafe_allow_html=True
-)
-
-# -----------------------------
-# Load Saved Models
-# -----------------------------
+# --------------------------------------------------
+# Load Models
+# --------------------------------------------------
 
 logistic_model = joblib.load(
     "model/logistic_regression.pkl"
@@ -114,11 +236,11 @@ scaler = joblib.load(
     "model/scaler.pkl"
 )
 
-# -----------------------------
-# Model Selection
-# -----------------------------
+# --------------------------------------------------
+# Sidebar
+# --------------------------------------------------
 
-st.sidebar.header("Model Selection")
+st.sidebar.header("⚙️ Model Selection")
 
 model_name = st.sidebar.selectbox(
     "Choose a classification model:",
@@ -133,17 +255,17 @@ model_name = st.sidebar.selectbox(
 
 st.sidebar.markdown("---")
 
-st.sidebar.write(
+st.sidebar.info(
     "Select a model and upload the test dataset "
-    "to view its performance."
+    "to evaluate its classification performance."
 )
 
-# -----------------------------
+# --------------------------------------------------
 # File Upload
-# -----------------------------
+# --------------------------------------------------
 
 st.markdown(
-    '<div class="section-title">Upload Test Data</div>',
+    '<div class="section-title">📂 Upload Test Data</div>',
     unsafe_allow_html=True
 )
 
@@ -152,32 +274,47 @@ uploaded_file = st.file_uploader(
     type=["csv"]
 )
 
+# --------------------------------------------------
+# Processing
+# --------------------------------------------------
+
 if uploaded_file is not None:
 
     test_data = pd.read_csv(uploaded_file)
 
-    # -----------------------------
-    # Uploaded Data
-    # -----------------------------
-
     st.markdown(
-        '<div class="section-title">Uploaded Test Data</div>',
+        f"""
+        <div class="data-info">
+            <b>Dataset loaded successfully</b><br>
+            Rows: {test_data.shape[0]} &nbsp;&nbsp;|
+            Columns: {test_data.shape[1]}
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
-    st.write(
-        f"Rows: {test_data.shape[0]} | "
-        f"Columns: {test_data.shape[1]}"
+    with st.expander("Preview Uploaded Test Data"):
+        st.dataframe(
+            test_data.head(),
+            use_container_width=True
+        )
+
+    # --------------------------------------------------
+    # Selected Model
+    # --------------------------------------------------
+
+    st.markdown(
+        f"""
+        <div class="model-badge">
+            Selected Model: {model_name}
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
-    st.dataframe(
-        test_data.head(),
-        use_container_width=True
-    )
-
-    # -----------------------------
+    # --------------------------------------------------
     # Separate Features and Target
-    # -----------------------------
+    # --------------------------------------------------
 
     X_uploaded = test_data.drop(
         columns=["Diagnosis"]
@@ -185,48 +322,63 @@ if uploaded_file is not None:
 
     y_uploaded = test_data["Diagnosis"]
 
-    # -----------------------------
-    # Apply Scaling When Required
-    # -----------------------------
+    # --------------------------------------------------
+    # Scaling
+    # --------------------------------------------------
 
     if model_name in [
         "Logistic Regression",
         "kNN",
         "Naive Bayes"
     ]:
-        X_model = scaler.transform(X_uploaded)
+
+        X_model = scaler.transform(
+            X_uploaded
+        )
+
     else:
+
         X_model = X_uploaded
 
-    # -----------------------------
+    # --------------------------------------------------
     # Select Model
-    # -----------------------------
+    # --------------------------------------------------
 
     if model_name == "Logistic Regression":
+
         model = logistic_model
 
     elif model_name == "Decision Tree":
+
         model = decision_tree_model
 
     elif model_name == "kNN":
+
         model = knn_model
 
     elif model_name == "Naive Bayes":
+
         model = naive_bayes_model
 
     else:
+
         model = random_forest_model
 
-    # -----------------------------
+    # --------------------------------------------------
     # Predictions
-    # -----------------------------
+    # --------------------------------------------------
 
-    y_pred = model.predict(X_model)
-    y_prob = model.predict_proba(X_model)[:, 1]
+    y_pred = model.predict(
+        X_model
+    )
 
-    # -----------------------------
+    y_prob = model.predict_proba(
+        X_model
+    )[:, 1]
+
+    # --------------------------------------------------
     # Evaluation Metrics
-    # -----------------------------
+    # --------------------------------------------------
 
     accuracy = accuracy_score(
         y_uploaded,
@@ -258,45 +410,54 @@ if uploaded_file is not None:
         y_pred
     )
 
-    # -----------------------------
-    # Display Evaluation Metrics
-    # -----------------------------
+    # --------------------------------------------------
+    # Metrics
+    # --------------------------------------------------
 
     st.markdown(
-        '<div class="section-title">Evaluation Metrics</div>',
+        '<div class="section-title">📊 Model Performance</div>',
         unsafe_allow_html=True
     )
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
+
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-title">Accuracy</div>
-                <div class="metric-value">{accuracy * 100:.2f}%</div>
+                <div class="metric-label">Accuracy</div>
+                <div class="metric-value">
+                    {accuracy * 100:.2f}%
+                </div>
             </div>
             """,
             unsafe_allow_html=True
         )
 
     with col2:
+
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-title">AUC</div>
-                <div class="metric-value">{auc * 100:.2f}%</div>
+                <div class="metric-label">AUC</div>
+                <div class="metric-value">
+                    {auc * 100:.2f}%
+                </div>
             </div>
             """,
             unsafe_allow_html=True
         )
 
     with col3:
+
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-title">Precision</div>
-                <div class="metric-value">{precision * 100:.2f}%</div>
+                <div class="metric-label">Precision</div>
+                <div class="metric-value">
+                    {precision * 100:.2f}%
+                </div>
             </div>
             """,
             unsafe_allow_html=True
@@ -305,44 +466,53 @@ if uploaded_file is not None:
     col4, col5, col6 = st.columns(3)
 
     with col4:
+
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-title">Recall</div>
-                <div class="metric-value">{recall * 100:.2f}%</div>
+                <div class="metric-label">Recall</div>
+                <div class="metric-value">
+                    {recall * 100:.2f}%
+                </div>
             </div>
             """,
             unsafe_allow_html=True
         )
 
     with col5:
+
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-title">F1 Score</div>
-                <div class="metric-value">{f1 * 100:.2f}%</div>
+                <div class="metric-label">F1 Score</div>
+                <div class="metric-value">
+                    {f1 * 100:.2f}%
+                </div>
             </div>
             """,
             unsafe_allow_html=True
         )
 
     with col6:
+
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-title">MCC</div>
-                <div class="metric-value">{mcc:.4f}</div>
+                <div class="metric-label">MCC</div>
+                <div class="metric-value">
+                    {mcc:.4f}
+                </div>
             </div>
             """,
             unsafe_allow_html=True
         )
 
-    # -----------------------------
+    # --------------------------------------------------
     # Confusion Matrix
-    # -----------------------------
+    # --------------------------------------------------
 
     st.markdown(
-        '<div class="section-title">Confusion Matrix</div>',
+        '<div class="section-title">🔍 Confusion Matrix</div>',
         unsafe_allow_html=True
     )
 
@@ -351,59 +521,83 @@ if uploaded_file is not None:
         y_pred
     )
 
-    fig, ax = plt.subplots(figsize=(6, 4))
+    st.markdown(
+        f"""
+        <div class="matrix-container">
 
-    image = ax.imshow(cm, interpolation="nearest")
+            <div class="matrix-title">
+                {model_name} - Confusion Matrix
+            </div>
 
-    ax.set_title(
-        f"Confusion Matrix - {model_name}"
+            <table class="matrix-table">
+
+                <tr>
+                    <th></th>
+                    <th>Predicted 0</th>
+                    <th>Predicted 1</th>
+                </tr>
+
+                <tr>
+                    <th>Actual 0</th>
+
+                    <td class="tn">
+                        {cm[0][0]}
+                        <span class="matrix-label">
+                            True Negative
+                        </span>
+                    </td>
+
+                    <td class="fp">
+                        {cm[0][1]}
+                        <span class="matrix-label">
+                            False Positive
+                        </span>
+                    </td>
+
+                </tr>
+
+                <tr>
+                    <th>Actual 1</th>
+
+                    <td class="fn">
+                        {cm[1][0]}
+                        <span class="matrix-label">
+                            False Negative
+                        </span>
+                    </td>
+
+                    <td class="tp">
+                        {cm[1][1]}
+                        <span class="matrix-label">
+                            True Positive
+                        </span>
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
-    ax.set_xlabel("Predicted Label")
-    ax.set_ylabel("Actual Label")
-
-    ax.set_xticks([0, 1])
-    ax.set_yticks([0, 1])
-
-    ax.set_xticklabels(["0", "1"])
-    ax.set_yticklabels(["0", "1"])
-
-    for i in range(cm.shape[0]):
-        for j in range(cm.shape[1]):
-            ax.text(
-                j,
-                i,
-                cm[i, j],
-                ha="center",
-                va="center",
-                fontsize=14
-            )
-
-    fig.colorbar(
-        image,
-        ax=ax
-    )
-
-    st.pyplot(
-        fig,
-        use_container_width=False
-    )
-
-    # -----------------------------
+    # --------------------------------------------------
     # Confusion Matrix Values
-    # -----------------------------
+    # --------------------------------------------------
 
-    st.write(
-        "**Confusion Matrix Values:**"
-    )
+    with st.expander("View Confusion Matrix Values"):
 
-    cm_df = pd.DataFrame(
-        cm,
-        index=["Actual 0", "Actual 1"],
-        columns=["Predicted 0", "Predicted 1"]
-    )
+        cm_df = pd.DataFrame(
+            cm,
+            index=["Actual 0", "Actual 1"],
+            columns=[
+                "Predicted 0",
+                "Predicted 1"
+            ]
+        )
 
-    st.dataframe(
-        cm_df,
-        use_container_width=True
-    )
+        st.dataframe(
+            cm_df,
+            use_container_width=True
+        )
