@@ -1,6 +1,8 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import streamlit.components.v1 as components
+
 from sklearn.metrics import (
     accuracy_score,
     roc_auc_score,
@@ -29,12 +31,10 @@ st.markdown(
     """
     <style>
 
-    /* Main background */
     .stApp {
         background-color: #f5f7fb;
     }
 
-    /* Header */
     .main-header {
         background: linear-gradient(135deg, #172554, #2563eb);
         padding: 28px;
@@ -57,7 +57,6 @@ st.markdown(
         opacity: 0.9;
     }
 
-    /* Section title */
     .section-title {
         font-size: 23px;
         font-weight: 700;
@@ -66,17 +65,6 @@ st.markdown(
         margin-bottom: 12px;
     }
 
-    /* Information box */
-    .info-box {
-        background: white;
-        padding: 20px;
-        border-radius: 14px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-        margin-bottom: 20px;
-    }
-
-    /* Metric cards */
     .metric-card {
         background: white;
         border-radius: 16px;
@@ -102,7 +90,6 @@ st.markdown(
         margin-top: 10px;
     }
 
-    /* Model badge */
     .model-badge {
         display: inline-block;
         background: #dbeafe;
@@ -113,74 +100,6 @@ st.markdown(
         margin-bottom: 15px;
     }
 
-    /* Confusion matrix */
-    .matrix-container {
-        background: white;
-        padding: 25px;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.07);
-        text-align: center;
-    }
-
-    .matrix-title {
-        font-size: 18px;
-        font-weight: 700;
-        color: #172554;
-        margin-bottom: 20px;
-    }
-
-    .matrix-table {
-        margin: auto;
-        border-collapse: separate;
-        border-spacing: 8px;
-    }
-
-    .matrix-table th {
-        padding: 10px 18px;
-        color: #475569;
-        font-size: 14px;
-    }
-
-    .matrix-table td {
-        width: 120px;
-        height: 80px;
-        border-radius: 12px;
-        font-size: 25px;
-        font-weight: 750;
-        text-align: center;
-        vertical-align: middle;
-    }
-
-    .tn {
-        background-color: #dcfce7;
-        color: #166534;
-    }
-
-    .fp {
-        background-color: #fee2e2;
-        color: #991b1b;
-    }
-
-    .fn {
-        background-color: #ffedd5;
-        color: #9a3412;
-    }
-
-    .tp {
-        background-color: #dbeafe;
-        color: #1e40af;
-    }
-
-    .matrix-label {
-        font-size: 12px;
-        font-weight: 600;
-        display: block;
-        margin-top: 4px;
-        opacity: 0.75;
-    }
-
-    /* Uploaded data */
     .data-info {
         background: white;
         padding: 14px 20px;
@@ -195,7 +114,7 @@ st.markdown(
 )
 
 # --------------------------------------------------
-# Header
+# Page Header
 # --------------------------------------------------
 
 st.markdown(
@@ -209,7 +128,7 @@ st.markdown(
 )
 
 # --------------------------------------------------
-# Load Models
+# Load Saved Models
 # --------------------------------------------------
 
 logistic_model = joblib.load(
@@ -237,7 +156,7 @@ scaler = joblib.load(
 )
 
 # --------------------------------------------------
-# Sidebar
+# Sidebar - Model Selection
 # --------------------------------------------------
 
 st.sidebar.header("⚙️ Model Selection")
@@ -261,7 +180,7 @@ st.sidebar.info(
 )
 
 # --------------------------------------------------
-# File Upload
+# Upload Test Data
 # --------------------------------------------------
 
 st.markdown(
@@ -275,18 +194,23 @@ uploaded_file = st.file_uploader(
 )
 
 # --------------------------------------------------
-# Processing
+# Process Uploaded Data
 # --------------------------------------------------
 
 if uploaded_file is not None:
 
     test_data = pd.read_csv(uploaded_file)
 
+    # --------------------------------------------------
+    # Dataset Information
+    # --------------------------------------------------
+
     st.markdown(
         f"""
         <div class="data-info">
             <b>Dataset loaded successfully</b><br>
-            Rows: {test_data.shape[0]} &nbsp;&nbsp;|
+            Rows: {test_data.shape[0]}
+            &nbsp;&nbsp; | &nbsp;&nbsp;
             Columns: {test_data.shape[1]}
         </div>
         """,
@@ -294,6 +218,7 @@ if uploaded_file is not None:
     )
 
     with st.expander("Preview Uploaded Test Data"):
+
         st.dataframe(
             test_data.head(),
             use_container_width=True
@@ -323,7 +248,7 @@ if uploaded_file is not None:
     y_uploaded = test_data["Diagnosis"]
 
     # --------------------------------------------------
-    # Scaling
+    # Apply Scaling When Required
     # --------------------------------------------------
 
     if model_name in [
@@ -365,7 +290,7 @@ if uploaded_file is not None:
         model = random_forest_model
 
     # --------------------------------------------------
-    # Predictions
+    # Generate Predictions
     # --------------------------------------------------
 
     y_pred = model.predict(
@@ -377,7 +302,7 @@ if uploaded_file is not None:
     )[:, 1]
 
     # --------------------------------------------------
-    # Evaluation Metrics
+    # Calculate Evaluation Metrics
     # --------------------------------------------------
 
     accuracy = accuracy_score(
@@ -411,13 +336,15 @@ if uploaded_file is not None:
     )
 
     # --------------------------------------------------
-    # Metrics
+    # Display Model Performance
     # --------------------------------------------------
 
     st.markdown(
         '<div class="section-title">📊 Model Performance</div>',
         unsafe_allow_html=True
     )
+
+    # First row of metrics
 
     col1, col2, col3 = st.columns(3)
 
@@ -426,7 +353,10 @@ if uploaded_file is not None:
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-label">Accuracy</div>
+                <div class="metric-label">
+                    Accuracy
+                </div>
+
                 <div class="metric-value">
                     {accuracy * 100:.2f}%
                 </div>
@@ -440,7 +370,10 @@ if uploaded_file is not None:
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-label">AUC</div>
+                <div class="metric-label">
+                    AUC
+                </div>
+
                 <div class="metric-value">
                     {auc * 100:.2f}%
                 </div>
@@ -454,7 +387,10 @@ if uploaded_file is not None:
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-label">Precision</div>
+                <div class="metric-label">
+                    Precision
+                </div>
+
                 <div class="metric-value">
                     {precision * 100:.2f}%
                 </div>
@@ -463,6 +399,8 @@ if uploaded_file is not None:
             unsafe_allow_html=True
         )
 
+    # Second row of metrics
+
     col4, col5, col6 = st.columns(3)
 
     with col4:
@@ -470,7 +408,10 @@ if uploaded_file is not None:
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-label">Recall</div>
+                <div class="metric-label">
+                    Recall
+                </div>
+
                 <div class="metric-value">
                     {recall * 100:.2f}%
                 </div>
@@ -484,7 +425,10 @@ if uploaded_file is not None:
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-label">F1 Score</div>
+                <div class="metric-label">
+                    F1 Score
+                </div>
+
                 <div class="metric-value">
                     {f1 * 100:.2f}%
                 </div>
@@ -498,7 +442,10 @@ if uploaded_file is not None:
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-label">MCC</div>
+                <div class="metric-label">
+                    MCC
+                </div>
+
                 <div class="metric-value">
                     {mcc:.4f}
                 </div>
@@ -521,264 +468,216 @@ if uploaded_file is not None:
         y_pred
     )
 
-    st.markdown(
-        f"""
-        <div class="matrix-container">
+    tn = cm[0][0]
+    fp = cm[0][1]
+    fn = cm[1][0]
+    tp = cm[1][1]
 
-            <div class="matrix-title">
-                {model_name} - Confusion Matrix
+    # --------------------------------------------------
+    # Custom Confusion Matrix
+    # --------------------------------------------------
+
+    matrix_html = f"""
+    <!DOCTYPE html>
+
+    <html>
+
+    <head>
+
+    <style>
+
+    body {{
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: transparent;
+    }}
+
+    .matrix-container {{
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        text-align: center;
+    }}
+
+    .matrix-title {{
+        font-size: 20px;
+        font-weight: 700;
+        color: #172554;
+        margin-bottom: 20px;
+    }}
+
+    .matrix {{
+        display: grid;
+        grid-template-columns: 110px 150px 150px;
+        grid-template-rows: 55px 120px 120px;
+        gap: 8px;
+        justify-content: center;
+        align-items: stretch;
+    }}
+
+    .header {{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+        color: #475569;
+    }}
+
+    .row-label {{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+        color: #475569;
+    }}
+
+    .cell {{
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }}
+
+    .value {{
+        font-size: 30px;
+        font-weight: 750;
+    }}
+
+    .label {{
+        font-size: 12px;
+        margin-top: 6px;
+        font-weight: 600;
+    }}
+
+    .tn {{
+        background: #dcfce7;
+        color: #166534;
+    }}
+
+    .fp {{
+        background: #fee2e2;
+        color: #991b1b;
+    }}
+
+    .fn {{
+        background: #ffedd5;
+        color: #9a3412;
+    }}
+
+    .tp {{
+        background: #dbeafe;
+        color: #1e40af;
+    }}
+
+    </style>
+
+    </head>
+
+    <body>
+
+    <div class="matrix-container">
+
+        <div class="matrix-title">
+            {model_name} - Confusion Matrix
+        </div>
+
+        <div class="matrix">
+
+            <div></div>
+
+            <div class="header">
+                Predicted 0
             </div>
 
-            <table class="matrix-table">
+            <div class="header">
+                Predicted 1
+            </div>
 
-                <tr>
-                    <th></th>
-                    <th>Predicted 0</th>
-                    <th>Predicted 1</th>
-                </tr>
+            <div class="row-label">
+                Actual 0
+            </div>
 
-                <tr>
-                    <th>Actual 0</th>
+            <div class="cell tn">
+                <div class="value">
+                    {tn}
+                </div>
 
-                    <td class="tn">
-                        {cm[0][0]}
-                        <span class="matrix-label">
-                            True Negative
-                        </span>
-                    </td>
+                <div class="label">
+                    True Negative
+                </div>
+            </div>
 
-                    <td class="fp">
-                        {cm[0][1]}
-                        <span class="matrix-label">
-                            False Positive
-                        </span>
-                    </td>
+            <div class="cell fp">
+                <div class="value">
+                    {fp}
+                </div>
 
-                </tr>
+                <div class="label">
+                    False Positive
+                </div>
+            </div>
 
-                <tr>
-                    <th>Actual 1</th>
+            <div class="row-label">
+                Actual 1
+            </div>
 
-                    <td class="fn">
-                        {cm[1][0]}
-                        <span class="matrix-label">
-                            False Negative
-                        </span>
-                    </td>
+            <div class="cell fn">
+                <div class="value">
+                    {fn}
+                </div>
 
-                    <td class="tp">
-                        {cm[1][1]}
-                        <span class="matrix-label">
-                            True Positive
-                        </span>
-                    </td>
+                <div class="label">
+                    False Negative
+                </div>
+            </div>
 
-                </tr>
+            <div class="cell tp">
+                <div class="value">
+                    {tp}
+                </div>
 
-            </table>
+                <div class="label">
+                    True Positive
+                </div>
+            </div>
 
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-   # --------------------------------------------------
-# Confusion Matrix
-# --------------------------------------------------
-
-st.markdown(
-    '<div class="section-title">🔍 Confusion Matrix</div>',
-    unsafe_allow_html=True
-)
-
-cm = confusion_matrix(
-    y_uploaded,
-    y_pred
-)
-
-# Display the confusion matrix using a custom HTML grid
-import streamlit.components.v1 as components
-
-tn = cm[0][0]
-fp = cm[0][1]
-fn = cm[1][0]
-tp = cm[1][1]
-
-matrix_html = f"""
-<!DOCTYPE html>
-<html>
-<head>
-<style>
-
-body {{
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: transparent;
-}}
-
-.matrix-container {{
-    background: white;
-    padding: 25px;
-    border-radius: 16px;
-    border: 1px solid #e2e8f0;
-    text-align: center;
-}}
-
-.matrix-title {{
-    font-size: 20px;
-    font-weight: 700;
-    color: #172554;
-    margin-bottom: 20px;
-}}
-
-.matrix {{
-    display: grid;
-    grid-template-columns: 110px 150px 150px;
-    grid-template-rows: 55px 120px 120px;
-    gap: 8px;
-    justify-content: center;
-    align-items: stretch;
-}}
-
-.header {{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-    color: #475569;
-}}
-
-.row-label {{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-    color: #475569;
-}}
-
-.cell {{
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}}
-
-.value {{
-    font-size: 30px;
-    font-weight: 750;
-}}
-
-.label {{
-    font-size: 12px;
-    margin-top: 6px;
-    font-weight: 600;
-}}
-
-.tn {{
-    background: #dcfce7;
-    color: #166534;
-}}
-
-.fp {{
-    background: #fee2e2;
-    color: #991b1b;
-}}
-
-.fn {{
-    background: #ffedd5;
-    color: #9a3412;
-}}
-
-.tp {{
-    background: #dbeafe;
-    color: #1e40af;
-}}
-
-</style>
-</head>
-
-<body>
-
-<div class="matrix-container">
-
-    <div class="matrix-title">
-        {model_name} - Confusion Matrix
-    </div>
-
-    <div class="matrix">
-
-        <div></div>
-
-        <div class="header">
-            Predicted 0
-        </div>
-
-        <div class="header">
-            Predicted 1
-        </div>
-
-
-        <div class="row-label">
-            Actual 0
-        </div>
-
-        <div class="cell tn">
-            <div class="value">{tn}</div>
-            <div class="label">True Negative</div>
-        </div>
-
-        <div class="cell fp">
-            <div class="value">{fp}</div>
-            <div class="label">False Positive</div>
-        </div>
-
-
-        <div class="row-label">
-            Actual 1
-        </div>
-
-        <div class="cell fn">
-            <div class="value">{fn}</div>
-            <div class="label">False Negative</div>
-        </div>
-
-        <div class="cell tp">
-            <div class="value">{tp}</div>
-            <div class="label">True Positive</div>
         </div>
 
     </div>
 
-</div>
+    </body>
 
-</body>
-</html>
-"""
+    </html>
+    """
 
-components.html(
-    matrix_html,
-    height=380
-)
-
-# --------------------------------------------------
-# Confusion Matrix Values
-# --------------------------------------------------
-
-with st.expander("View Confusion Matrix Values"):
-
-    cm_df = pd.DataFrame(
-        cm,
-        index=["Actual 0", "Actual 1"],
-        columns=[
-            "Predicted 0",
-            "Predicted 1"
-        ]
+    components.html(
+        matrix_html,
+        height=380
     )
 
-    st.dataframe(
-        cm_df,
-        use_container_width=True
-    )
+    # --------------------------------------------------
+    # Numerical Confusion Matrix
+    # --------------------------------------------------
+
+    with st.expander("View Confusion Matrix Values"):
+
+        cm_df = pd.DataFrame(
+            cm,
+            index=[
+                "Actual 0",
+                "Actual 1"
+            ],
+            columns=[
+                "Predicted 0",
+                "Predicted 1"
+            ]
+        )
+
+        st.dataframe(
+            cm_df,
+            use_container_width=True
+        )
